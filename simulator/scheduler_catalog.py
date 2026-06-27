@@ -105,6 +105,14 @@ SCHEDULER_DESCRIPTORS: dict[str, SchedulerDescriptor] = {
         policy_source=None,
         run_id_scoped_sweep=False,
     ),
+    "trueskill_fsrs6": SchedulerDescriptor(
+        name="trueskill_fsrs6",
+        supports_event=True,
+        supports_batched=False,
+        uses_desired_retention=True,
+        policy_source=None,
+        run_id_scoped_sweep=False,
+    ),
     # Non desired-retention schedulers.
     "fixed": SchedulerDescriptor(
         name="fixed",

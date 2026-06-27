@@ -15,6 +15,7 @@ from simulator.schedulers.fsrs6_oracle_stationary_finite_distill import (
 from simulator.schedulers.fsrs6_ap import FSRS6APScheduler
 from simulator.schedulers.sspmmc import SSPMMCScheduler
 from simulator.schedulers.lstm import LSTMScheduler
+from simulator.schedulers.trueskill_fsrs import TrueSkillFSRS6Scheduler
 
 __all__ = [
     "FSRS6Scheduler",
@@ -32,4 +33,5 @@ __all__ = [
     "FSRS6OracleStationaryFiniteDistillScheduler",
     "FSRS6APScheduler",
     "SSPMMCScheduler",
+    "TrueSkillFSRS6Scheduler",
 ]

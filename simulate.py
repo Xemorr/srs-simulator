@@ -22,7 +22,7 @@ from simulator.button_usage import (
 )
 from simulator.cost import StatefulCostModel, StateRatingCosts
 from simulator.benchmark_loader import load_benchmark_weights, parse_result_overrides
-from simulator.models import FSRS3Model, FSRS6Model, LSTMModel
+from simulator.models import FSRS3Model, FSRS6Model, LSTMModel, TrueSkillFSRS6Model
 from simulator.schedulers import (
     FSRS3Scheduler,
     FSRS6Scheduler,
@@ -38,6 +38,7 @@ from simulator.schedulers import (
     FSRS6OracleStationaryFiniteDistillScheduler,
     FSRS6APScheduler,
     SSPMMCScheduler,
+    TrueSkillFSRS6Scheduler,
 )
 from simulator.core import Action, new_first_priority, review_first_priority
 from simulator.defaults import (
@@ -104,6 +105,7 @@ ENVIRONMENT_FACTORIES = {
         weights=_resolve_benchmark_weights(args, "fsrs6", expected_len=21)
     ),
     "fsrs6_default": lambda args: FSRS6Model(weights=None),
+    "trueskill_fsrs6": lambda args: TrueSkillFSRS6Model(weights=None),
     "fsrs3": lambda args: FSRS3Model(
         weights=_resolve_benchmark_weights(args, "fsrs3", expected_len=13)
     ),
@@ -246,6 +248,11 @@ SCHEDULER_FACTORIES = {
     ),
     "anki_sm2_ap": lambda args: AnkiSM2APScheduler(
         policy_json=_require_anki_sm2_ap_policy(args.anki_sm2_ap_policy),
+    ),
+    "trueskill_fsrs6": lambda args: TrueSkillFSRS6Scheduler(
+        weights=None,
+        desired_retention=args.desired_retention,
+        priority_mode=args.scheduler_priority,
     ),
 }
 
@@ -530,11 +537,13 @@ def main() -> None:
     cost_limit = (
         args.cost_limit_minutes * 60.0 if args.cost_limit_minutes is not None else None
     )
-    button_usage = (
-        load_button_usage_config(args.button_usage, args.user_id or 1)
-        if args.button_usage is not None
-        else None
-    )
+    button_usage = None
+    if args.button_usage is not None:
+        button_usage_path = Path(args.button_usage)
+        if button_usage_path.exists():
+            button_usage = load_button_usage_config(
+                args.button_usage, args.user_id or 1
+            )
     usage = normalize_button_usage(button_usage)
     behavior = StochasticBehavior(
         attendance_prob=1.0,

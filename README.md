@@ -58,6 +58,7 @@ Flag notes:
 - `--button-usage` points at a button-usage JSONL file to override default costs and rating probabilities. Review-button Markov transitions from `long_term_transition` are ignored unless `--review-markov-transition` is set.
 - `--benchmark-result` and `--benchmark-partition` override which `srs-benchmark` result rows are loaded.
 - `--fuzz` applies Anki-style interval fuzzing to scheduler outputs.
+- `--env trueskill_fsrs6 --sched trueskill_fsrs6` runs the TrueSkill difficulty experiment.
 
 FSRS6 priority modes: `low_retrievability`, `high_retrievability`, `low_difficulty`, `high_difficulty`.
 
