@@ -35,20 +35,21 @@ class TrueSkillFSRS6Model(FSRS6Model):
         mu = fsrs_difficulty_to_mu(d)
         sigma = 25.0 / 3.0
 
-        card.memory_state = {"s": s, "d": d, "mu": mu, "sigma": sigma}
+        card.memory_state = {"s": s, "mu": mu, "sigma": sigma}
         card.metadata["fsrs_state"] = {"s": s, "d": d}
         card.metadata["trueskill_state"] = {"mu": mu, "sigma": sigma}
 
     def update_card(self, card: Card, rating: int, elapsed: float) -> None:
         s = float(card.memory_state.get("s", self.params.bounds.s_min))
-        d = float(card.memory_state.get("d", self.params.bounds.d_min))
         mu = float(card.memory_state.get("mu", 25.0))
         sigma = float(card.memory_state.get("sigma", 25.0 / 3.0))
+        d = mu_to_fsrs_difficulty(mu)
 
         if card.reps == 0:
-            s, d = fsrs6_init_state(self.params, rating)
-            mu = fsrs_difficulty_to_mu(d)
+            s, d_init = fsrs6_init_state(self.params, rating)
+            mu = fsrs_difficulty_to_mu(d_init)
             sigma = 25.0 / 3.0
+            d = d_init
         else:
             r = fsrs6_forgetting_curve(self.params, elapsed, s)
             if elapsed < 1.0:
@@ -74,10 +75,9 @@ class TrueSkillFSRS6Model(FSRS6Model):
 
         state = {
             "s": _clamp_s(self.params.bounds, s),
-            "d": _clamp_d(self.params.bounds, d),
             "mu": mu,
             "sigma": sigma,
         }
         card.memory_state = state
-        card.metadata["fsrs_state"] = {"s": state["s"], "d": state["d"]}
+        card.metadata["fsrs_state"] = {"s": state["s"], "d": d}
         card.metadata["trueskill_state"] = {"mu": mu, "sigma": sigma}
